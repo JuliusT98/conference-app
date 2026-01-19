@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <title>Conference Manager</title>
+    <style>
+        body { font-family: sans-serif; max-width: 600px; margin: 2rem auto; padding: 1rem; }
+        .card { border: 1px solid #ddd; padding: 1rem; margin-bottom: 0.5rem; border-radius: 8px; background: #f9f9f9; }
+        input { width: 100%; padding: 8px; margin-bottom: 10px; box-sizing: border-box; }
+        button { background-color: #E0234E; color: white; border: none; padding: 10px; width: 100%; cursor: pointer; border-radius: 4px; }
+        button:hover { background-color: #b31b3e; }
+    </style>
+</head>
+<body>
+    <h1>🎤 Conference Manager</h1>
+
+    <div style="background: #eee; padding: 15px; border-radius: 8px; margin-bottom: 20px;">
+        <h3>Neuen Talk einreichen</h3>
+        <input type="text" id="title" placeholder="Titel des Vortrags">
+        <input type="text" id="speaker" placeholder="Name des Speakers">
+        <input type="number" id="duration" placeholder="Dauer in Minuten">
+        <button onclick="submitTalk()">Absenden</button>
+    </div>
+
+    <h3>Alle Talks</h3>
+    <div id="list">Lade...</div>
+
+    <script>
+        const API = '/talks';
+
+        async function load() {
+            try {
+                const res = await fetch(API);
+                const data = await res.json();
+                const list = document.getElementById('list');
+                list.innerHTML = data.length ? '' : 'Keine Talks gefunden.';
+                
+                data.forEach(t => {
+                    list.innerHTML += `
+                        <div class="card">
+                            <strong>${t.title}</strong> (${t.duration} min)<br>
+                            <small>Speaker: ${t.speaker}</small>
+                        </div>`;
+                });
+            } catch (e) { document.getElementById('list').innerText = "Server nicht erreichbar"; }
+        }
+
+        async function submitTalk() {
+            const title = document.getElementById('title').value;
+            const speaker = document.getElementById('speaker').value;
+            const duration = Number(document.getElementById('duration').value);
+
+            await fetch(API, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ title, speaker, duration })
+            });
+
+            document.getElementById('title').value = '';
+            document.getElementById('speaker').value = '';
+            document.getElementById('duration').value = '';
+            load();
+        }
+        load();
+    </script>
+</body>
+</html>
